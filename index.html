@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050505">
+  <title>Black Card</title>
+  <style>
+    :root { font-family: Inter, system-ui, -apple-system, sans-serif; color-scheme: dark; }
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 72% 30%, rgba(255,255,255,.07), transparent 18%),
+        radial-gradient(circle at 20% 80%, rgba(255,255,255,.035), transparent 23%),
+        #050505;
+      color: #f7f7f7;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .15;
+      background-image: linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: linear-gradient(to bottom, black, transparent 85%);
+    }
+
+    main {
+      position: relative;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 32px;
+    }
+
+    .card {
+      width: min(520px, 92vw);
+      aspect-ratio: 1.586;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 24px;
+      padding: clamp(24px, 5vw, 42px);
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.12), transparent 38%),
+        linear-gradient(145deg, #1a1a1a, #080808 58%, #171717);
+      box-shadow: 0 40px 90px rgba(0,0,0,.72), inset 0 1px rgba(255,255,255,.12);
+      transform: perspective(1000px) rotateY(-4deg) rotateX(3deg);
+      transition: transform .15s ease;
+    }
+
+    .shine {
+      position: absolute;
+      inset: -50%;
+      transform: translateX(-70%) rotate(20deg);
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.12), transparent);
+      transition: transform .8s ease;
+    }
+
+    .card:hover .shine { transform: translateX(70%) rotate(20deg); }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      position: relative;
+      z-index: 1;
+    }
+
+    .brand { font-size: clamp(.75rem, 2vw, 1rem); letter-spacing: .28em; font-weight: 700; }
+
+    .chip {
+      width: 54px;
+      height: 40px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,.24);
+      background: linear-gradient(135deg, #d9d9d9 0 25%, #777 26% 50%, #cfcfcf 51% 75%, #777 76%);
+      opacity: .8;
+    }
+
+    .number {
+      position: absolute;
+      left: clamp(24px, 5vw, 42px);
+      bottom: clamp(74px, 14vw, 100px);
+      font-family: ui-monospace, monospace;
+      font-size: clamp(1.15rem, 4vw, 2rem);
+      letter-spacing: .08em;
+      z-index: 1;
+    }
+
+    .bottom {
+      position: absolute;
+      left: clamp(24px, 5vw, 42px);
+      right: clamp(24px, 5vw, 42px);
+      bottom: clamp(24px, 5vw, 42px);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      z-index: 1;
+    }
+
+    .label {
+      display: block;
+      margin-bottom: 5px;
+      color: #929292;
+      font-size: .58rem;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+
+    .name { font-size: clamp(.8rem, 2vw, 1.05rem); letter-spacing: .08em; }
+
+    .logo { font-size: clamp(1.4rem, 5vw, 2.4rem); font-weight: 900; letter-spacing: -.12em; }
+
+    .controls { position: fixed; right: 20px; bottom: 20px; z-index: 10; }
+
+    button {
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 999px;
+      padding: 11px 16px;
+      background: rgba(15,15,15,.88);
+      color: #fff;
+      font: 600 14px system-ui, sans-serif;
+      backdrop-filter: blur(12px);
+      cursor: pointer;
+    }
+
+    button:hover { background: #242424; }
+
+    @media (max-width: 520px) {
+      main { padding: 16px; }
+      .card { border-radius: 18px; }
+      .chip { width: 40px; height: 30px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <article class="card" id="card">
+      <div class="shine"></div>
+      <div class="top">
+        <span class="brand">BLACK CARD</span>
+        <span class="chip"></span>
+      </div>
+      <div class="number">5284&nbsp;&nbsp; 0000&nbsp;&nbsp; 0000&nbsp;&nbsp; 0001</div>
+      <div class="bottom">
+        <div>
+          <span class="label">Karteninhaber</span>
+          <span class="name">TUNASY</span>
+        </div>
+        <span class="logo">VC</span>
+      </div>
+    </article>
+  </main>
+
+  <div class="controls">
+    <button id="fullscreenButton" type="button">Vollbild</button>
+  </div>
+
+  <script>
+    const card = document.getElementById("card");
+    const fullscreenButton = document.getElementById("fullscreenButton");
+
+    card.addEventListener("mousemove", (event) => {
+      const rect = card.getBoundingRect();
+      const x = (event.clientX - rect.left) / rect.width - 0.5;
+      const y = (event.clientY - rect.top) / rect.height - 0.5;
+      card.style.transform = `perspective(1000px) rotateY(${x * 12 - 4}deg) rotateX(${y * -12 + 3}deg) translateZ(8px)`;
+    });
+
+    card.addEventListener("mouseleave", () => {
+      card.style.transform = "perspective(1000px) rotateY(-4deg) rotateX(3deg)";
+    });
+
+    fullscreenButton.addEventListener("click", async () => {
+      try {
+        if (document.fullscreenElement) {
+          await document.exitFullscreen();
+        } else {
+          await document.documentElement.requestFullscreen();
+        }
+      } catch (error) {
+        alert("Vollbild wird von diesem Browser nicht unterstützt.");
+      }
+    });
+
+    document.addEventListener("fullscreenchange", () => {
+      fullscreenButton.textContent = document.fullscreenElement ? "Vollbild beenden" : "Vollbild";
+    });
+  </script>
+</body>
+</html>
